@@ -1,6 +1,6 @@
 {
   "name": "repo-batch",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "批量把目录下所有 Git 仓库的本地分支更新到远端最新，支持未 checkout 的分支与 linked worktree",
   "main": "src/index.js",
   "bin": {
