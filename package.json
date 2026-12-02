@@ -1,0 +1,47 @@
+{
+  "name": "repo-batch",
+  "version": "1.0.0",
+  "description": "批量把目录下所有 Git 仓库的本地分支更新到远端最新，支持未 checkout 的分支与 linked worktree",
+  "main": "src/index.js",
+  "bin": {
+    "repoup": "bin/repoup.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/repoup.js",
+    "test": "node --test",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "git",
+    "batch",
+    "pull",
+    "fetch",
+    "repository",
+    "multi-repo",
+    "cli",
+    "repoup"
+  ],
+  "author": "xuzeguo",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xuzeguo/repo-batch.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xuzeguo/repo-batch/issues"
+  },
+  "homepage": "https://github.com/xuzeguo/repo-batch#readme",
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {
+    "chalk": "^4.1.2"
+  }
+}
