@@ -34,7 +34,7 @@ function initRemote(dir) {
   const remote = path.join(dir, 'remote.git');
   const seed = path.join(dir, 'seed');
   fs.mkdirSync(seed, { recursive: true });
-  git(dir, ['init', '--bare', '-q', 'remote.git']);
+  git(dir, ['init', '--bare', '-q', '-b', 'main', 'remote.git']);
   git(seed, ['init', '-q', '-b', 'main']);
   fs.writeFileSync(path.join(seed, 'a.txt'), 'v1\n');
   git(seed, ['add', '-A']);

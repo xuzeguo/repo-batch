@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `--dry-run` now reports `would be updated` instead of claiming a branch was updated.
 - Pluralization of `branch` / `branches` in progress output.
+- Unit tests no longer depend on the machine's `init.defaultBranch`: the bare test remote is created with `-b main` so CI runners defaulting to `master` also pass.
 
 ### Changed
 
