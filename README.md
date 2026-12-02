@@ -29,7 +29,7 @@ npm install -g repo-batch
 npx repo-batch --help
 ```
 
-Requires Node.js >= 18 and a configured `git`. The only runtime dependency is `chalk`.
+Requires Node.js >= 22 and a configured `git`. The only runtime dependency is `chalk` (ESM).
 
 ### Usage
 
@@ -135,13 +135,15 @@ npm run coverage     # coverage gate: 90% lines/functions, 80% branches
 npm link
 ```
 
+The package is ESM (`"type": "module"`): source, tests and the bin entry all use `import`/`export`, and `chalk` is imported as its ESM default export.
+
 Project structure:
 
 ```text
 repo-batch/
 ├── .github/
 │   ├── workflows/
-│   │   ├── ci.yml                  # lint + Node 18/20/22/24 tests + coverage gate + package check
+│   │   ├── ci.yml                  # lint + Node 22/24 tests + coverage gate + package check
 │   │   └── publish.yml             # tag-triggered OIDC trusted publishing
 │   └── dependabot.yml
 ├── bin/repoup.js                   # CLI entry point
@@ -163,7 +165,7 @@ npm version major|minor|patch
 git push origin main --follow-tags
 ```
 
-Pushing a `v*` tag triggers `.github/workflows/publish.yml`: it first reuses CI (lint + Node 18/20/22/24 tests + coverage gate + package check), then verifies the tag matches `package.json`, confirms the version is not published yet, and runs `npm publish --access public --provenance`. Manual dispatch from the Actions tab works too, but bumps to an already-published version are refused.
+Pushing a `v*` tag triggers `.github/workflows/publish.yml`: it first reuses CI (lint + Node 22/24 tests + coverage gate + package check), then verifies the tag matches `package.json`, confirms the version is not published yet, and runs `npm publish --access public --provenance`. Manual dispatch from the Actions tab works too, but bumps to an already-published version are refused.
 
 The publish step only runs in `xuzeguo/repo-batch`; forks will not publish to npm.
 
@@ -198,7 +200,7 @@ npm install -g repo-batch
 npx repo-batch --help
 ```
 
-要求：Node.js >= 18，系统已安装并配置 `git`。仅依赖 `chalk` 做终端着色。
+要求：Node.js >= 22，系统已安装并配置 `git`。仅依赖 ESM 版的 `chalk` 做终端着色。
 
 ### 用法
 
@@ -304,13 +306,15 @@ npm run coverage     # 带覆盖率门槛（行/函数 90%，分支 80%）
 npm link             # 本地把 repoup 命令链到全局
 ```
 
+包为 ESM（`"type": "module"`），源码、测试与 bin 入口统一使用 `import`/`export`，`chalk` 以 ESM 默认导出引入。
+
 项目结构：
 
 ```text
 repo-batch/
 ├── .github/
 │   ├── workflows/
-│   │   ├── ci.yml                  # lint + Node 18/20/22/24 测试 + 覆盖率门槛 + 打包校验
+│   │   ├── ci.yml                  # lint + Node 22/24 测试 + 覆盖率门槛 + 打包校验
 │   │   └── publish.yml             # tag 触发的 OIDC 可信发布
 │   └── dependabot.yml              # npm 与 Actions 依赖更新
 ├── bin/repoup.js                   # CLI 入口
@@ -332,7 +336,7 @@ npm version major|minor|patch
 git push origin main --follow-tags
 ```
 
-推送 `v*` 标签会触发 `.github/workflows/publish.yml`：先复用 CI（lint + Node 18/20/22/24 测试 + 覆盖率门槛 + 打包校验），然后校验标签与 `package.json` 版本一致、确认该版本尚未发布，最后执行 `npm publish --access public --provenance`。也可以在 Actions 页面手动触发，但同样会拒绝已发布的版本。
+推送 `v*` 标签会触发 `.github/workflows/publish.yml`：先复用 CI（lint + Node 22/24 测试 + 覆盖率门槛 + 打包校验），然后校验标签与 `package.json` 版本一致、确认该版本尚未发布，最后执行 `npm publish --access public --provenance`。也可以在 Actions 页面手动触发，但同样会拒绝已发布的版本。
 
 发布工作流只在 `xuzeguo/repo-batch` 仓库执行，fork 不会发布到 npm。
 

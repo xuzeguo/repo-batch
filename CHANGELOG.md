@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-02
+
+### Breaking
+
+- Node.js 22 is now the minimum supported version (was 18). `chalk` 6 requires Node >= 22, and Node 18/20 are already end-of-life.
+- The package is ESM-only (`"type": "module"`): `src/index.js` now uses `import`/`export`. `require('repo-batch')` no longer works; programmatic consumers must use `import`. The `repoup` CLI behaves the same.
+
+### Changed
+
+- `chalk` 4.1.2 → 6.0.1, imported as the ESM default export.
+- `bin/repoup.js`, `test/repoup.test.js` and `eslint.config.js` migrated to ESM; ESLint now parses with `sourceType: module`.
+- CI test matrix trimmed to Node 22/24; the lint job runs on Node 22.
+- README updated for the Node 22 floor and the ESM dependency.
+
+### Fixed
+
+- Removes the recurring Dependabot `chalk` major-upgrade failure (`TypeError: chalk.gray is not a function`) by adopting chalk 6 properly instead of staying pinned to chalk 4.
+
 ## [2.0.0] - 2026-12-02
 
 ### Breaking

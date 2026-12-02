@@ -1,13 +1,13 @@
-'use strict';
-
 // repo-batch core implementation. Uses only Node built-ins plus the system git via spawnSync.
 
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const { spawnSync } = require('child_process');
-const chalk = require('chalk');
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import chalk from 'chalk';
 
+const require = createRequire(import.meta.url);
 const { version } = require('../package.json');
 
 const stripAnsi = (s) => s.replace(/\u001b\[[0-9;]*m/g, '');
@@ -663,4 +663,4 @@ function run(argv) {
   return CODE;
 }
 
-module.exports = { run, usage };
+export { run, usage };

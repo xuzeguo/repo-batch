@@ -1,22 +1,16 @@
-'use strict';
+import js from '@eslint/js';
 
-const js = require('@eslint/js');
-
-module.exports = [
+export default [
   { ignores: ['node_modules/**', 'coverage/**', '*.tgz'] },
   js.configs.recommended,
   {
     files: ['**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
-      sourceType: 'commonjs',
+      sourceType: 'module',
       globals: {
-        require: 'readonly',
-        module: 'writable',
-        exports: 'writable',
         process: 'readonly',
         console: 'readonly',
-        __dirname: 'readonly',
         Buffer: 'readonly',
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
