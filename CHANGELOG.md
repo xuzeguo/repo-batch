@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `--force` now backs up branch tips under `refs/repo-batch/backup/<branch>/<timestamp>` and stashes dirty worktree changes before a hard reset; if a backup cannot be created the branch is not reset.
 - Log rotation: files over 5 MB are rotated, keeping the latest 3.
 - ESLint flat config, `c8` coverage gate (90% lines/functions, 80% branches), Dependabot, `.editorconfig`, `.nvmrc`.
-- CI: a lint job, a coverage gate job, Node 18/20/22/24 on Linux and Node 22 on macOS.
+- CI: a lint job, a coverage gate job, and a Node 18/20/22/24 test matrix. macOS runners were dropped from the matrix because their queueing made the publish gate unreliable; the suite still runs locally on macOS.
 - Unit tests for ref-only branch updates, linked worktrees (including paths with spaces), scan depth, unreachable remotes, dirty worktrees, backup refs, stash backups, argument parsing and the new output wording (21 tests).
 
 ### Fixed
