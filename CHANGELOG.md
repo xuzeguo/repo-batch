@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
 ### Added
 
 - GitHub Actions CI/CD: `.github/workflows/ci.yml` runs tests on Node 18/20/22 plus a CLI smoke check and package verification on pushes/PRs to `main`; `.github/workflows/publish.yml` reuses CI as a gate and publishes to npm on `v*` tags or manual dispatch, with tag/version verification and provenance.

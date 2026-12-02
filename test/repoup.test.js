@@ -75,8 +75,9 @@ test('--help prints usage and exits with 0', () => {
 
 test('--version prints the version and exits with 0', () => {
   const r = run(['--version']);
+  const expected = require('../package.json').version;
   assert.equal(r.status, 0);
-  assert.match(r.stdout, /^1\.0\.0\s*$/);
+  assert.equal(r.stdout.trim(), expected);
 });
 
 test('unknown option exits with 2', () => {
