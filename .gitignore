@@ -1,6 +1,8 @@
 node_modules/
 coverage/
 *.log
+*.tgz
+.eslintcache
 .DS_Store
 .npmrc
 npm-debug.log*

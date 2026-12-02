@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-02
+
+### Breaking
+
+- Node.js 18 is now the minimum supported version (was 16), matching `node --test`.
+- Skipped branches no longer fail the run: the default exit code is `0` when nothing failed. Use `--fail-on skipped` to keep the old "skip means non-zero" behavior (now `1`, not a separate code).
+- Repository scanning never descends into a repository. Submodules and vendored clones are no longer processed as independent targets.
+- Linked worktrees are deduplicated by their common git dir and are no longer counted or processed as separate repositories.
+
+### Added
+
+- `--timeout SEC` for every git invocation (default 120, `0` disables), plus `GIT_TERMINAL_PROMPT=0`, so a credential prompt or stalled network cannot hang the run.
+- `--fail-on error|skipped` to control whether skipped branches fail the run.
+- `--force` now backs up branch tips under `refs/repo-batch/backup/<branch>/<timestamp>` and stashes dirty worktree changes before a hard reset; if a backup cannot be created the branch is not reset.
+- Log rotation: files over 5 MB are rotated, keeping the latest 3.
+- ESLint flat config, `c8` coverage gate (90% lines/functions, 80% branches), Dependabot, `.editorconfig`, `.nvmrc`.
+- CI: a lint job, a coverage gate job, Node 18/20/22/24 on Linux and Node 22 on macOS.
+- Unit tests for ref-only branch updates, linked worktrees (including paths with spaces), scan depth, unreachable remotes, dirty worktrees, backup refs, stash backups, argument parsing and the new output wording (21 tests).
+
+### Fixed
+
+- The success line no longer claims `updated` when nothing was updated; it says `already up to date` and lists every skip reason (`no-upstream`, `upstream-missing`, `uncommitted-changes`, `unreachable-remote` in addition to `local-ahead`/`diverged`).
+- `--` now really ends option parsing; a second positional argument is rejected; attached short values (`-d2`, `-lFILE`) are supported.
+- Per-repository skip/plan counters were never aggregated globally, so `--fail-on skipped` and the logged summary could be wrong.
+- A repository whose remotes all failed to fetch is marked failed instead of acting on stale refs; branches on a partially unreachable remote are skipped as `unreachable-remote`.
+- `git worktree list --porcelain -z` is used so worktree paths containing quotes or backslashes do not break branch/worktree matching.
+- `--dry-run` no longer reports a completed update for a branch it only planned.
+
+### Changed
+
+- Publish workflow pins `npm@^11.5.1` for Trusted Publishing and refuses to publish a version that already exists on the registry.
+- README rewritten for the OIDC publishing flow (the outdated `NPM_TOKEN` instructions were removed) and for the new options, exit codes, backup behavior and scanning rules.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added
