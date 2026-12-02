@@ -223,6 +223,7 @@ function run(argv) {
   function processRepo(repo) {
     const repoName = path.basename(repo);
     let branchCount = 0;
+    let repoPlanned = 0;
     let repoAhead = 0;
     let repoDiverged = 0;
     let repoFailed = 0;
@@ -357,7 +358,7 @@ function run(argv) {
         if (opts.dryRun) {
           const action = relation === 'behind' ? 'fast-forward' : 'force-reset';
           meta(`${branch}: planned ${action} to ${upDisplay} (${upSha.slice(0, 8)})`);
-          stats.planned++;
+          stats.planned++; repoPlanned++;
           continue;
         }
 
@@ -394,17 +395,23 @@ function run(argv) {
 
     runRepo();
 
-    const countText = `${plural(branchCount, 'branch')} processed`;
+    const countText = `${plural(branchCount, 'branch', 'branches')} processed`;
     const skipped = [];
     if (repoAhead) skipped.push(`${repoAhead} local-ahead`);
     if (repoDiverged) skipped.push(`${repoDiverged} diverged`);
+    const drySummary = repoPlanned > 0
+      ? `${plural(repoPlanned, 'branch', 'branches')} would be updated`
+      : 'already up to date';
+    const resultText = opts.dryRun
+      ? `${countText}, ${repoName}: ${drySummary}`
+      : `${countText}, ${repoName} updated`;
     const mark = chalk.gray('  ↳ ');
     if (repoFailed === 0 && skipped.length === 0) {
-      log(mark + chalk.green(`${countText}, ${repoName} updated`));
+      log(mark + chalk.green(resultText));
       return { ok: true };
     }
     if (repoFailed === 0) {
-      log(mark + chalk.yellow(`${countText}, ${repoName} updated; skipped: ${skipped.join(', ')}`));
+      log(mark + chalk.yellow(`${resultText}; skipped: ${skipped.join(', ')}`));
       return { ok: false };
     }
     const suffix = `${repoReason ? ` (${repoReason})` : ''}${skipped.length ? `; skipped: ${skipped.join(', ')}` : ''}`;

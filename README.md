@@ -1,5 +1,7 @@
 # repo-batch
 
+[![CI](https://github.com/xuzeguo/repo-batch/actions/workflows/ci.yml/badge.svg)](https://github.com/xuzeguo/repo-batch/actions/workflows/ci.yml) [![Publish to npm](https://github.com/xuzeguo/repo-batch/actions/workflows/publish.yml/badge.svg)](https://github.com/xuzeguo/repo-batch/actions/workflows/publish.yml) [![npm version](https://img.shields.io/npm/v/repo-batch.svg)](https://www.npmjs.com/package/repo-batch)
+
 [中文](#repo-batch) · [English](#english)
 
 批量更新一个目录下所有 Git 仓库的**本地分支**到远端最新。
@@ -60,7 +62,7 @@ repoup ~/code --force
 | 选项 | 说明 |
 | --- | --- |
 | `-d, --depth N` | 查找深度，默认 `1`（目录的直接子目录）；`0` 表示只处理指定目录本身 |
-| `-n, --dry-run` | 只打印计划，不修改文件，也不执行 fetch |
+| `-n, --dry-run` | 只打印计划，不修改文件，也不执行 fetch；结果显示 `would be updated` |
 | `-f, --force` | 分叉分支强制重置到远端最新，等价于 `reset --hard`，可能丢本地提交 |
 | `--strict` | 只处理已配置 upstream 的分支，不做同名远端分支推断 |
 | `-v, --verbose` | 显示 git 命令的详细输出 |
@@ -119,9 +121,12 @@ npm link        # 本地把 repoup 命令链到全局
 
 ```text
 repo-batch/
-├── bin/repoup.js     # CLI 入口
-├── src/index.js       # 核心逻辑，导出 run(argv)
-├── test/              # Node 内置测试
+├── .github/workflows/
+│   ├── ci.yml                      # GitHub Actions 持续集成（测试 + 打包校验）
+│   └── publish.yml                 # GitHub Actions 持续部署（发布到 npm）
+├── bin/repoup.js                   # CLI 入口
+├── src/index.js                    # 核心逻辑，导出 run(argv)
+├── test/                           # Node 内置测试
 ├── README.md
 ├── CHANGELOG.md
 ├── LICENSE
@@ -130,12 +135,34 @@ repo-batch/
 
 ## 发布
 
+CI/CD 由两个 GitHub Actions 工作流组成：
+
+- **CI（`.github/workflows/ci.yml`）**：推送到 `main`、针对 `main` 的 PR、手动触发，或被发布工作流调用时运行。在 Node 18 / 20 / 22 矩阵上执行 `npm ci`、`npm test` 与 CLI 冒烟检查，并单独校验 `npm pack` 的产物内容。
+- **CD（`.github/workflows/publish.yml`）**：复用 CI 作为前置门禁（`needs: ci`），CI 全部通过后才会发布到 npm。
+
+本地手动发布：
+
 ```bash
 npm version patch      # 或 minor / major
 npm publish
 ```
 
 `prepublishOnly` 会在发布前自动运行测试。
+
+通过 GitHub Actions 自动发布：
+
+1. 在仓库 `Settings → Secrets and variables → Actions` 中添加 secret `NPM_TOKEN`（需要 publish 权限的 npm token）。
+2. 本地更新版本并推送标签：
+
+   ```bash
+   npm version patch
+   git push origin main --follow-tags
+   ```
+
+3. 推送 `v*` 标签（如 `v1.0.1`）会触发 `.github/workflows/publish.yml`：先运行 CI（多版本测试 + CLI 冒烟 + 打包校验），通过后校验标签与 `package.json` 版本一致，最后执行 `npm publish --access public --provenance`。CI 失败则不会发布。
+4. 也可以在 Actions 页面手动运行 `Publish to npm` 工作流。
+
+发布工作流只在 `xuzeguo/repo-batch` 仓库执行发布步骤，fork 不会发布到 npm。
 
 ## License
 
@@ -203,7 +230,7 @@ repoup ~/code --force
 | Option | Description |
 | --- | --- |
 | `-d, --depth N` | Scan depth, default `1` (direct children of the directory); `0` means the directory itself only |
-| `-n, --dry-run` | Print the plan only; no file changes and no fetch |
+| `-n, --dry-run` | Print the plan only; no file changes and no fetch; reports `would be updated` |
 | `-f, --force` | Reset divergent branches to the remote tip, equivalent to `reset --hard`; may discard local commits |
 | `--strict` | Only process branches with a configured upstream; disable same-name remote inference |
 | `-v, --verbose` | Show detailed git command output |
@@ -264,9 +291,12 @@ Project structure:
 
 ```text
 repo-batch/
-├── bin/repoup.js     # CLI entry point
-├── src/index.js       # Core logic, exports run(argv)
-├── test/              # Node built-in tests
+├── .github/workflows/
+│   ├── ci.yml                      # GitHub Actions CI (tests + package verification)
+│   └── publish.yml                 # GitHub Actions CD (publish to npm)
+├── bin/repoup.js                   # CLI entry point
+├── src/index.js                    # Core logic, exports run(argv)
+├── test/                           # Node built-in tests
 ├── README.md
 ├── CHANGELOG.md
 ├── LICENSE
@@ -275,12 +305,34 @@ repo-batch/
 
 ### Publishing
 
+CI/CD is driven by two GitHub Actions workflows:
+
+- **CI (`.github/workflows/ci.yml`)**: runs on pushes to `main`, pull requests targeting `main`, manual dispatch, or when called by the publish workflow. It runs `npm ci`, `npm test` and a CLI smoke check across a Node 18 / 20 / 22 matrix, plus a separate `npm pack` verification job.
+- **CD (`.github/workflows/publish.yml`)**: reuses CI as a required gate (`needs: ci`). Publishing happens only after every CI job passes.
+
+Manual publish:
+
 ```bash
 npm version patch      # or minor / major
 npm publish
 ```
 
 `prepublishOnly` runs the tests automatically before publishing.
+
+Automatic publish with GitHub Actions:
+
+1. Add a secret named `NPM_TOKEN` under `Settings → Secrets and variables → Actions` in the GitHub repository (use an npm token with publish permission).
+2. Bump the version and push the tag:
+
+   ```bash
+   npm version patch
+   git push origin main --follow-tags
+   ```
+
+3. Pushing a `v*` tag (for example `v1.0.1`) triggers `.github/workflows/publish.yml`. It first runs CI (multi-version tests + CLI smoke check + package verification); only when CI passes does it verify that the tag matches `package.json` and run `npm publish --access public --provenance`. A CI failure blocks the publish.
+4. You can also run the `Publish to npm` workflow manually from the Actions tab.
+
+The publish step only runs in `xuzeguo/repo-batch`; forks will not publish to npm.
 
 ### License
 

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- GitHub Actions CI/CD: `.github/workflows/ci.yml` runs tests on Node 18/20/22 plus a CLI smoke check and package verification on pushes/PRs to `main`; `.github/workflows/publish.yml` reuses CI as a gate and publishes to npm on `v*` tags or manual dispatch, with tag/version verification and provenance.
+- Unit tests for fast-forward, local-ahead, true divergence, `--force`, `--strict`, no-remote, and `--dry-run` behavior (11 tests total).
+
+### Fixed
+
+- `--dry-run` now reports `would be updated` instead of claiming a branch was updated.
+- Pluralization of `branch` / `branches` in progress output.
+
 ### Changed
 
 - 控制台输出改用 `chalk` 着色，并精简为「找到 N 个仓库 → 每仓库进度与结果 → 总数」。
